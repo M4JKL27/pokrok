@@ -57,6 +57,10 @@ li small{display:block;font-size:15px}
 .stairs .next{background:#ffffff70}
 .stairs svg{position:absolute;bottom:100%;left:50%;width:44px;height:62px;margin-left:-22px}
 .climb svg{animation:up .7s cubic-bezier(.3,1.4,.5,1)}
+.did span{display:inline-block;background:#fff;border-radius:14px;padding:8px 14px;font-weight:700}
+.party{pointer-events:none;position:absolute;bottom:calc(100% + 30px);left:50%}
+.party i{position:absolute;width:13px;height:13px;border-radius:3px;background:var(--c);border:2px solid #fff;opacity:0;animation:pop 1.3s var(--d) cubic-bezier(.15,.7,.4,1)}
+@keyframes pop{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes up{0%{transform:translate(-14vw,26px)}50%{transform:translate(-5vw,-34px)}100%{transform:none}}
 nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:center;padding:6px 12px max(10px,env(safe-area-inset-bottom));z-index:2}
 nav button{flex:1;max-width:150px;border-radius:999px;font-weight:500}
@@ -74,6 +78,7 @@ section{padding:6px 0 18px}
 .help{background:var(--soft);border-radius:18px;padding:18px}
 .help a{color:inherit;font-weight:700;display:inline-block;padding:8px 0}
 .end{padding-bottom:32px}
+@media(max-height:740px){.did{display:none}.stairs{padding-top:56px;height:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,6 +89,7 @@ section{padding:6px 0 18px}
 // ---------- Obsah ----------
 const AREAS = {
   telo:   {name:'Telo',   c:'#ff8566', d:'spánok, pohyb, jedlo'},
+  fitness:{name:'Fitness',c:'#86dfa4', d:'cvičenie, gym, sila'},
   hlava:  {name:'Hlava',  c:'#b8a4ff', d:'stres, sústredenie, pokoj'},
   vztahy: {name:'Vzťahy', c:'#ff9fce', d:'priatelia, rodina, noví ľudia'},
   peniaze:{name:'Peniaze',c:'#ffd447', d:'prehľad, šetrenie, brigáda'},
@@ -150,7 +156,19 @@ const STEPS = [
   ['s9','smer',2,10,'Opýtaj sa kamaráta, v čom vidí tvoju silu','Pošli mu správu a odpoveď si ulož.'],
   ['s10','smer',2,10,'Prejdi si ponuku Erasmu na svojej škole','Vyber jedno mesto, ktoré ťa láka, a zisti termín prihlášky.'],
   ['s11','smer',3,20,'Začni malý vlastný projekt','Napíš názov, prvý výsledok a jednu vec, ktorú spravíš hneď.'],
-  ['s12','smer',3,20,'Precvič si odpoveď na „Povedz nám o sebe“','Nahlas, najviac minúta. Skús to trikrát.']
+  ['s12','smer',3,20,'Precvič si odpoveď na „Povedz nám o sebe“','Nahlas, najviac minúta. Skús to trikrát.'],
+  ['f1','fitness',1,3,'Priprav si veci na zajtrajšie cvičenie','Tričko, tenisky a fľaša na jedno miesto. Zajtra stačí vykročiť.'],
+  ['f2','fitness',1,2,'Urob päť pomalých drepov','Pri stoličke, ktorej sa môžeš pridržať. Päť stačí, viac dnes netreba.'],
+  ['f3','fitness',1,3,'Zapíš si, kedy budeš tento týždeň cvičiť','Vyber jeden deň a hodinu a daj si ich do kalendára.'],
+  ['f4','fitness',1,2,'Postav sa a rozhýb kĺby','Krúž ramenami, bokmi a členkami. Pomaly a bez bolesti.'],
+  ['f5','fitness',2,10,'Zacvič si doma tri cviky','Drepy, kľuky o stenu alebo o stôl a výdrž. Striedaj ich, kým nedobehne čas.'],
+  ['f6','fitness',2,10,'Vyjdi schody a zíď dole','Vlastným tempom a s prestávkami. Pokojne sa drž zábradlia.'],
+  ['f7','fitness',2,5,'Nauč sa jeden cvik poriadne','Vyber si jeden a skúšaj ho pomaly pred zrkadlom, bez záťaže.'],
+  ['f8','fitness',2,10,'Vyber si gym alebo ihrisko v okolí','Pozri otváracie hodiny, cenu a či majú vstup na skúšku.'],
+  ['f9','fitness',3,20,'Choď do gymu iba na dvadsať minút','Keď čas dobehne, môžeš odísť. Bez gymu si zacvič doma alebo vonku.'],
+  ['f10','fitness',3,20,'Striedaj rýchlu a pomalú chôdzu','Minútu rezko, minútu voľne. Kto chce, môže rýchle úseky bežať.'],
+  ['f11','fitness',3,20,'Precvič si nohy, chrbát a brucho','Na každú časť jeden cvik a tri série. Medzi nimi si oddýchni.'],
+  ['f12','fitness',3,15,'Pozvi niekoho na spoločné cvičenie','Prechádzka, ihrisko alebo gym. Navrhni deň a začnite zľahka.']
 ].map(([id,area,energy,min,title,how]) => ({id,area,energy,min,title,how}));
 const ENERGY = [[1,'Ledva idem','krok na pár minút'],[2,'Ide to','krok do desiatich minút'],[3,'Mám silu','poriadny krok, do dvadsiatich minút']];
 const QUESTIONS = ['Čo ti tento týždeň dodalo energiu?','Čo chceš budúci týždeň urobiť inak?','Čo sa ti tento týždeň podarilo?','Čomu chceš nabudúce povedať nie?'];
@@ -204,7 +222,7 @@ const person = '<svg viewBox="0 0 44 62" aria-hidden="true"><circle cx="23" cy="
 const battery = n => `<svg viewBox="0 0 44 26" aria-hidden="true"><rect x="1.5" y="1.5" width="36" height="23" rx="6" fill="none" stroke="#1f1547" stroke-width="3"/><rect x="40" y="8" width="4" height="10" rx="2" fill="#1f1547"/>${[0,1,2].slice(0,n).map(i=>`<rect x="${6+i*10}" y="6" width="7" height="14" rx="2" fill="#1f1547"/>`).join('')}</svg>`;
 const stairs = () => {
   const at = Math.min(S.log.length, 4);
-  return `<div class="stairs ${climb?'climb':''}" aria-hidden="true">${[0,1,2,3,4,5].map(i => `<div class="${i>at?'next':''}" style="height:${14+i*17}%">${i===at?person:''}</div>`).join('')}</div>`;
+  return `<div class="stairs ${climb?'climb':''}" aria-hidden="true">${[0,1,2,3,4,5].map(i => `<div class="${i>at?'next':''}" style="height:${14+i*17}%">${i===at?person+(climb?`<span class="party">${Object.values(AREAS).concat(Object.values(AREAS)).map((a,j) => `<i style="--c:${j%4?a.c:'#1f1547'};--x:${(j-5.5)*22}px;--y:${-130-(j*53)%110}px;--r:${j*67}deg;--d:${(j%4)*50}ms"></i>`).join('')}</span>`:''):''}</div>`).join('')}</div>`;
 };
 const mins = n => `${n} ${n < 5 ? 'minúty' : 'minút'}`;
 const plural = n => n === 1 ? 'krok' : n > 1 && n < 5 ? 'kroky' : 'krokov';
@@ -216,16 +234,17 @@ function welcome() {
 }
 function dnes() {
   const t = today(), date = day().toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long'});
-  if (!t.id) return ['#d9cfff', `<main style="--soft:#fff"><p class="top">${date}</p><h1>Koľko máš dnes energie?</h1><p>Podľa toho ti vyberiem krok.</p><div class="pick">${ENERGY.map(([n,l,d]) => `<button data-a="energy" data-v="${n}">${battery(n)}<span>${l}<small>${S.exam && n===3 ? 'cez skúškové do desiatich minút' : d}</small></span></button>`).join('')}</div>${stairs()}</main>`];
+  if (!t.id) return ['#d9cfff', `<main style="--soft:#fff"><p class="top">${date}</p><h1>${S.log.some(l => l.date === t.date) ? 'Koľko energie ti ešte ostalo?' : 'Koľko máš dnes energie?'}</h1><p>Podľa toho ti vyberiem krok.</p><div class="pick">${ENERGY.map(([n,l,d]) => `<button data-a="energy" data-v="${n}">${battery(n)}<span>${l}<small>${S.exam && n===3 ? 'cez skúškové do desiatich minút' : d}</small></span></button>`).join('')}</div>${S.log.some(l => l.date === t.date) ? '<button class="text" data-a="enough">Na dnes mi stačí</button>' : ''}${stairs()}</main>`];
   const s = step(t.id), a = AREAS[s.area];
   if (t.done) {
-    const r = S.log.at(-1).rate;
-    return [a.c, `<main><p class="top">${date}</p><h1>Hotovo, na dnes stačí</h1><p>Máš za sebou ${S.log.length} ${plural(S.log.length)}. Ako ti sadol tento?</p><div class="trio">${[['ano','Pomohol'],['ok','Ujde'],['nie','Nesadol']].map(([v,l]) => `<button data-a="rate" data-v="${v}" aria-pressed="${r===v}">${l}</button>`).join('')}</div>${r==='nie'?'<p>Dobre, nabudúce vyberiem niečo iné.</p>':''}<button class="text" data-a="undo">Ešte to nemám hotové</button>${stairs()}</main>`];
+    const r = S.log.at(-1).rate, n = S.log.length, now = S.log.filter(l => l.date === t.date).length;
+    const said = {ano:'Super, zapísané.', ok:'Dobre, zapísané.', nie:'Nabudúce vyberiem niečo iné.'}[r];
+    return [a.c, `<main><p class="top">${date}</p><h1>${now > 1 ? `Dnes už ${now} ${plural(now)}!` : 'Hotovo, si o schod vyššie!'}</h1><p class="did"><span>${esc(s.title)}</span></p><p>${said ? said + ' Ďalší krok ťa čaká zajtra, alebo pokračuj hneď.' : `Máš za sebou ${n} ${plural(n)}. Ako ti sadol tento?`}</p><div class="trio">${[['ano','Pomohol'],['ok','Ujde'],['nie','Nesadol']].map(([v,l]) => `<button data-a="rate" data-v="${v}" aria-pressed="${r===v}">${l}</button>`).join('')}</div><button class="main" data-a="more">Chcem ešte jeden krok</button><button class="text" style="margin-top:-8px" data-a="undo">Ešte to nemám hotové</button>${stairs()}</main>`];
   }
   const running = t.end > 0;
   return [a.c, `<main><p class="top"><span>${a.name}</span><span>${mins(s.min)}</span></p><h1>${esc(s.title)}</h1><p>${s.how}</p>${running
     ? `<p class="clock" id="clock" role="timer"></p><p id="after" aria-live="polite"></p><button class="main" data-a="done">Mám hotovo</button><button class="text" data-a="stop">Zastaviť</button>`
-    : `<button class="main" data-a="go">Spustiť čas</button><button class="text" data-a="done">Už to mám hotové</button><div class="row">${t.seen.length<3?'<button class="text" data-a="swap">Iný krok</button>':''}<button class="text" data-a="back">Zmeniť energiu</button></div>`}${stairs()}</main>`];
+    : `<button class="main" data-a="go">Spustiť čas</button><button class="text" data-a="done">Už to mám hotové</button><div class="row">${t.seen.length-(t.base||0)<3?'<button class="text" data-a="swap">Iný krok</button>':''}<button class="text" data-a="back">Zmeniť energiu</button></div>`}${stairs()}</main>`];
 }
 function cesta() {
   const L = S.log, w = weekNo(), max = Math.max(1, ...Object.keys(AREAS).map(k => L.filter(l => step(l.id).area===k).length));
@@ -287,6 +306,8 @@ const act = {
   swap() { const t = today(); t.id = choose(t.energy, t.seen); t.seen.push(t.id); return true; },
   back() { const t = today(); t.id = null; t.end = 0; return true; },
   undo() { const t = today(); if (!t.done) return; S.log.pop(); t.done = false; return true; },
+  more() { const t = today(); t.done = false; t.id = null; t.end = 0; t.base = t.seen.length; return true; },
+  enough() { const t = today(); t.done = true; t.end = 0; t.id = S.log.at(-1).id; return true; },
   form() { F = {...blank(), open:!F.open}; },
   farea(v) { F.area = v; },
   fenergy(v) { F.energy = +v; },
