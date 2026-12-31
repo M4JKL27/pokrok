@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Pokrok</title>
+<meta name="description" content="Jeden malý krok denne pre vysokoškolákov.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pokrok">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<style>
+@font-face{font-family:Gabarito;font-weight:400;font-display:swap;src:url(fonts/400.ttf)}
+@font-face{font-family:Gabarito;font-weight:500;font-display:swap;src:url(fonts/500.ttf)}
+@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(fonts/700.ttf)}
+@font-face{font-family:Gabarito;font-weight:800;font-display:swap;src:url(fonts/800.ttf)}
+:root{color-scheme:light;--ink:#1f1547;--bg:#fff;--soft:#f1eefb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background .35s}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:48px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,10vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:700}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 22px 0;gap:18px}
+.top{display:flex;justify-content:space-between;font-weight:500}
+.main{background:var(--ink);color:#fff;border-radius:999px;padding:13px 28px;font-weight:700;font-size:18px;width:100%}
+.main:disabled{opacity:.4;cursor:default}
+.text{text-decoration:underline;text-underline-offset:4px;padding:0 4px;align-self:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin-top:-14px}
+input{font:inherit;color:inherit;width:100%;min-height:52px;border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;background:#fff}
+.form{display:grid;gap:12px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--c,var(--soft));border-radius:999px;padding:8px 16px;border:2.5px solid transparent;font-weight:500}
+.chips [aria-pressed=true]{border-color:var(--ink);font-weight:700}
+li span{flex:1;overflow-wrap:anywhere}
+li small{display:block;font-size:15px}
+.pick{display:grid;gap:10px}
+.pick button{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 18px;border-radius:18px;background:var(--c,var(--soft));font-weight:700;font-size:18px;line-height:1.25}
+.pick small{display:block;font-weight:400;font-size:15px}
+.pick span{flex:1}
+.pick i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);flex:none;display:grid;place-items:center}
+.pick [aria-pressed=true] i{background:var(--ink)}
+.pick [aria-pressed=true] i::after{content:"";width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.pick svg{width:44px;height:26px;flex:none}
+.clock{font-size:76px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio button{background:#fff;border-radius:14px;font-weight:700;font-size:16px;padding:8px 4px}
+.trio [aria-pressed=true]{background:var(--ink);color:#fff}
+.stairs{margin:auto calc(50% - 50vw) 0;height:clamp(170px,30vh,270px);display:flex;align-items:flex-end;padding-top:64px}
+.stairs div{flex:1;background:#fff;position:relative}
+.stairs .next{background:#ffffff70}
+.stairs svg{position:absolute;bottom:100%;left:50%;width:44px;height:62px;margin-left:-22px}
+.climb svg{animation:up .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes up{0%{transform:translate(-14vw,26px)}50%{transform:translate(-5vw,-34px)}100%{transform:none}}
+nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:center;padding:6px 12px max(10px,env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;max-width:150px;border-radius:999px;font-weight:500}
+nav [aria-current]{background:var(--soft);font-weight:700}
+.tower{display:flex;align-items:flex-end;gap:3px;height:190px}
+.tower div{flex:1;max-width:60px;border-radius:5px 5px 0 0}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;gap:10px;align-items:center;margin-top:8px}
+.bar div{height:20px;border-radius:6px}
+.bar b{text-align:right}
+textarea{width:100%;min-height:110px;border:2.5px solid var(--ink);border-radius:16px;padding:14px;background:#fff;resize:vertical;margin-top:10px}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li{padding:10px 0;border-bottom:1px solid #ddd7ef;display:flex;gap:12px;align-items:baseline}
+li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+section{padding:6px 0 18px}
+.help{background:var(--soft);border-radius:18px;padding:18px}
+.help a{color:inherit;font-weight:700;display:inline-block;padding:8px 0}
+.end{padding-bottom:32px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+// ---------- Obsah ----------
+const AREAS = {
+  telo:   {name:'Telo',   c:'#ff8566', d:'spánok, pohyb, jedlo'},
+  hlava:  {name:'Hlava',  c:'#b8a4ff', d:'stres, sústredenie, pokoj'},
+  vztahy: {name:'Vzťahy', c:'#ff9fce', d:'priatelia, rodina, noví ľudia'},
+  peniaze:{name:'Peniaze',c:'#ffd447', d:'prehľad, šetrenie, brigáda'},
+  smer:   {name:'Smer',   c:'#7fc8ff', d:'kariéra, zručnosti, čo ďalej'}
+};
+// [id, oblasť, energia 1-3, minúty, krok, ako na to]
+const STEPS = [
+  ['t1','telo',1,2,'Vypi pohár vody pri otvorenom okne','Telefón nechaj na stole. Dve minúty iba stoj, pi a dýchaj.'],
+  ['t2','telo',1,3,'Nastav si dnešnú večierku','Zvoľ čas, kedy zhasneš, a daj si budík pol hodiny predtým.'],
+  ['t3','telo',2,10,'Prejdi sa okolo bloku bez slúchadiel','Choď pomaly a všimni si tri veci, ktoré ti doteraz unikli.'],
+  ['t4','telo',2,10,'Priprav si niečo pod zub na zajtra','Stačí obložený chlieb a ovocie. Zajtra ušetríš čas aj peniaze.'],
+  ['t5','telo',3,20,'Rozhýb sa, kým sa nezadýchaš','Beh, schody na internáte alebo tanec v izbe. Forma je na tebe.'],
+  ['t6','telo',3,20,'Navar niečo, čo vydrží dva dni','Šošovica, cestoviny alebo ryža so zeleninou. Polovicu odlož.'],
+  ['h1','hlava',1,2,'Predĺž výdych','Nádych na štyri doby, výdych na šesť. Opakuj, kým nedobehne čas.'],
+  ['h2','hlava',1,3,'Vypíš z hlavy všetko, čo ťa ťaží','Na papier, bez poradia. Nemusíš to hneď riešiť.'],
+  ['h3','hlava',2,10,'Uprac si iba stôl','Nie izbu, iba stôl. Keď dobehne čas, skonči.'],
+  ['h4','hlava',2,10,'Čítaj niečo, čo nie je do školy','Papierové alebo v čítačke. Telefón daj do inej miestnosti.'],
+  ['h5','hlava',3,20,'Urob vec, ktorú najdlhšie odkladáš','Nemusíš ju dokončiť. Pracuj na nej iba dvadsať minút.'],
+  ['h6','hlava',3,20,'Naplánuj si týždeň aj s voľnom','Najprv zapíš, kedy budeš oddychovať. Až potom povinnosti.'],
+  ['v1','vztahy',1,2,'Napíš niekomu, kto ti dnes prišiel na um','Stačí: „Prišiel mi na um náš posledný rozhovor. Ako sa máš?“'],
+  ['v2','vztahy',1,2,'Poďakuj za konkrétnu vec','Vyber človeka, ktorý ti tento týždeň pomohol, a napíš mu za čo.'],
+  ['v3','vztahy',2,10,'Zavolaj domov','Opýtaj sa na jednu vec, na ktorú sa bežne nepýtaš.'],
+  ['v4','vztahy',2,5,'Pozvi spolužiaka na kávu','Navrhni konkrétny deň a hodinu. Ľahšie sa na to odpovedá.'],
+  ['v5','vztahy',3,20,'Daj si obed s niekým novým','Prisadni si alebo sa pridaj. Otázka na úvod: „Čo ťa teraz baví?“'],
+  ['v6','vztahy',3,15,'Nájdi jednu akciu a prihlás sa','Klub, šport či prednáška na tvojej škole ešte tento mesiac.'],
+  ['p1','peniaze',1,2,'Pozri sa, koľko máš na účte','Iba sa pozri a zapíš si to číslo. Nič viac dnes netreba.'],
+  ['p2','peniaze',1,3,'Zruš jedno predplatné, ktoré nepoužívaš','Pozri si predplatné v telefóne. Ak sú všetky užitočné, máš hotovo.'],
+  ['p3','peniaze',2,10,'Rozdeľ posledných desať platieb','Pri každej napíš: treba, teší alebo zbytočné.'],
+  ['p4','peniaze',2,5,'Urči si sumu na tento týždeň','Koľko môžeš minúť na jedlo a zábavu? Zapíš si ju na viditeľné miesto.'],
+  ['p5','peniaze',3,20,'Spíš si mesačné príjmy a výdavky','Bývanie, jedlo, doprava, zábava. Stačia približné sumy.'],
+  ['p6','peniaze',3,20,'Pozri si štipendiá na svojej škole','Nájdi jedno, na ktoré máš šancu, a zapíš si termín.'],
+  ['s1','smer',1,2,'Zapíš si, čo sa ti dnes podarilo','Jedna veta. Raz sa ti zíde do životopisu aj na horší deň.'],
+  ['s2','smer',1,3,'Dokonči vetu: „O rok chcem…“','Napíš prvé, čo ti napadne. Nikto to nebude hodnotiť.'],
+  ['s3','smer',2,10,'Pridaj do životopisu jednu vec','Projekt, brigáda aj dobrovoľníctvo sa počítajú.'],
+  ['s4','smer',2,10,'Prečítaj si inzerát na prácu, ktorú chceš','Vypíš tri zručnosti, ktoré žiadajú. Ktorú už máš?'],
+  ['s5','smer',3,15,'Napíš človeku, ktorý robí tvoju vysnívanú prácu','Predstav sa a polož mu jednu konkrétnu otázku.'],
+  ['s6','smer',3,20,'Uč sa dvadsať minút niečo pre seba','Jazyk, kód, strih videa. Vyber jednu lekciu a prejdi ju.'],
+  ['t7','telo',1,2,'Uvoľni ramená a čeľusť','Zdvihni ramená k ušiam, podrž päť sekúnd a pusti. Zopakuj päťkrát.'],
+  ['t8','telo',1,3,'Daj nabíjačku ďalej od postele','Telefón bude v noci mimo dosahu a ráno kvôli budíku vstaneš.'],
+  ['t9','telo',2,10,'Ponaťahuj sa pri jednej pesničke a pol','Krk, chrbát, boky. Iba tak ďaleko, ako je to príjemné.'],
+  ['t10','telo',2,10,'Vystúp o dve zastávky skôr','Zvyšok cesty prejdi pešo. Ak dnes necestuješ, prejdi sa po okolí.'],
+  ['t11','telo',3,20,'Zacvič si s vlastnou váhou','Drepy, kľuky o stôl, výdrž. Tri kolá vlastným tempom.'],
+  ['t12','telo',3,20,'Vymeň posteľnú bielizeň a vyvetraj','V čistej posteli sa zaspáva ľahšie. Odmena príde ešte dnes.'],
+  ['h7','hlava',1,2,'Pomenuj, čo práve cítiš','Jedno až tri slová, bez vysvetľovania. Môžeš si ich zapísať.'],
+  ['h8','hlava',1,3,'Vypni upozornenia jednej aplikácii','Vyber tú, ktorá ťa dnes vyrušila najviackrát.'],
+  ['h9','hlava',2,10,'Vypočuj si album a nerob nič iné','Stačia dve alebo tri skladby. Telefón otoč displejom dole.'],
+  ['h10','hlava',2,5,'Napíš si tri veci na zajtra','Iba tri. Prvú vyber tak, aby šla dokončiť do obeda.'],
+  ['h11','hlava',3,20,'Choď von a nechaj telefón doma','Dvadsať minút bez displeja. Povedz niekomu, že ideš.'],
+  ['h12','hlava',3,20,'Vytvor niečo rukami','Kresba, koláž, oprava gombíka. Nemusí to byť pekné.'],
+  ['v7','vztahy',1,2,'Pošli niekomu spoločnú fotku','Nájdi starú fotku v telefóne a pridaj k nej jednu vetu.'],
+  ['v8','vztahy',1,3,'Odpíš na správu, ktorá čaká','Krátka odpoveď poteší viac než dokonalá o týždeň.'],
+  ['v9','vztahy',2,10,'Opýtaj sa spolubývajúceho, aký mal deň','A potom iba počúvaj. Bývaš bez spolubývajúcich? Zavolaj kamarátovi.'],
+  ['v10','vztahy',2,5,'Povedz jedno nie','Odmietni jednu vec, na ktorú nemáš kapacitu. Stačí slušná veta.'],
+  ['v11','vztahy',3,20,'Urob niečo pre niekoho z okolia','Uvar dve porcie, požičaj poznámky alebo pomôž s nákupom.'],
+  ['v12','vztahy',3,15,'Napíš list človeku, ktorý ťa ovplyvnil','Konkrétne, čím. Či ho pošleš, sa rozhodneš potom.'],
+  ['p7','peniaze',1,2,'Odlož si dve eurá','Do obálky alebo na sporiaci účet. Ide o zvyk, nie o sumu.'],
+  ['p8','peniaze',1,3,'Vyhoď jednu vec z košíka','Otvor e-shop, kde máš niečo rozkliknuté, a počkaj s tým týždeň.'],
+  ['p9','peniaze',2,10,'Napíš nákupný zoznam podľa chladničky','Najprv pozri, čo máš doma. Potom doplň iba to, čo chýba.'],
+  ['p10','peniaze',2,10,'Nájdi tri študentské zľavy v okolí','Doprava, jedlo, kultúra. Zapíš si ich na jedno miesto.'],
+  ['p11','peniaze',3,20,'Predaj jednu vec, ktorú nepoužívaš','Odfoť ju, napíš dve vety a pridaj inzerát.'],
+  ['p12','peniaze',3,20,'Porovnaj tri ponuky brigády','Pozri mzdu, dochádzanie a hodiny. Ktorá sa zmestí k škole?'],
+  ['s7','smer',1,2,'Napíš, pri čom ti naposledy ubehol čas','Jedna činnosť stačí. Je to dobrá stopa.'],
+  ['s8','smer',1,3,'Ulož si jeden inšpiratívny profil','Človek, ktorého práca ťa zaujíma. Čo na nej presne?'],
+  ['s9','smer',2,10,'Opýtaj sa kamaráta, v čom vidí tvoju silu','Pošli mu správu a odpoveď si ulož.'],
+  ['s10','smer',2,10,'Prejdi si ponuku Erasmu na svojej škole','Vyber jedno mesto, ktoré ťa láka, a zisti termín prihlášky.'],
+  ['s11','smer',3,20,'Začni malý vlastný projekt','Napíš názov, prvý výsledok a jednu vec, ktorú spravíš hneď.'],
+  ['s12','smer',3,20,'Precvič si odpoveď na „Povedz nám o sebe“','Nahlas, najviac minúta. Skús to trikrát.']
+].map(([id,area,energy,min,title,how]) => ({id,area,energy,min,title,how}));
+const ENERGY = [[1,'Ledva idem','krok na pár minút'],[2,'Ide to','krok do desiatich minút'],[3,'Mám silu','poriadny krok, do dvadsiatich minút']];
+const QUESTIONS = ['Čo ti tento týždeň dodalo energiu?','Čo chceš budúci týždeň urobiť inak?','Čo sa ti tento týždeň podarilo?','Čomu chceš nabudúce povedať nie?'];
+
+// ---------- Stav ----------
+const TEST = location.hash === '#test'; // otvorte stránku s #test a v Ja pribudne posun dňa
+const KEY = 'krok-v1';
+const fresh = () => ({ready:false, focus:[], exam:false, offset:0, log:[], notes:{}, own:[], today:null});
+const blank = () => ({open:false, title:'', area:'', energy:0});
+let S = fresh(), F = blank(), tab = 'dnes', climb = false;
+try { S = {...S, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const day = () => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + S.offset); return d; };
+const keyOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayNo = k => { const [y,m,d] = k.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); };
+const weekNo = () => Math.floor((dayNo(keyOf(day())) + 3) / 7); // týždeň od pondelka
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const own = o => ({...o, min:[3,10,20][o.energy-1], how:'Tvoj vlastný krok. Urob z neho toľko, koľko dnes zvládneš.'});
+const step = id => STEPS.find(s => s.id === id) || own(S.own.find(o => o.id === id));
+const hash = t => [...t].reduce((h,c) => (h * 31 + c.charCodeAt(0)) % 997, 7);
+
+// ---------- Výber kroku ----------
+function choose(energy, seen) {
+  const now = dayNo(keyOf(day())), level = S.exam ? Math.min(energy,2) : energy;
+  const bad = new Set(S.log.filter(l => l.rate === 'nie').map(l => l.id));
+  const recent = new Set(S.log.filter(l => now - dayNo(l.date) < 14).map(l => l.id));
+  const count = a => S.log.filter(l => step(l.id).area === a && now - dayNo(l.date) < 14).length;
+  const all = [...STEPS.filter(s => S.focus.includes(s.area)), ...S.own.filter(o => !o.off).map(own)].filter(s => s.energy <= level);
+  const base = all.filter(s => !seen.includes(s.id));
+  const pools = [
+    base.filter(s => s.energy === level && !bad.has(s.id) && !recent.has(s.id)),
+    base.filter(s => !bad.has(s.id) && !recent.has(s.id)),
+    base.filter(s => !bad.has(s.id)), base,
+    all
+  ];
+  const pool = pools.find(p => p.length);
+  // prednosť má oblasť, ktorej sa človek v poslednom čase venoval najmenej
+  const last = seen.length ? step(seen.at(-1)).area : '';
+  const ago = s => now - dayNo(S.log.findLast(l => l.id === s.id).date); // ak už všetko nedávno bolo, vráti sa najstaršie
+  const score = s => (recent.has(s.id) ? (14 - ago(s)) * 1000 : 0) + count(s.area) * 10 + (s.area === last ? 5 : 0) + hash(s.id + now) % 5 - (s.id.startsWith('own') ? 8 : 0);
+  return [...pool].sort((a,b) => score(a) - score(b))[0].id;
+}
+function today() {
+  const k = keyOf(day());
+  if (!S.today || S.today.date !== k) { S.today = {date:k, seen:[], id:null, end:0, done:false}; save(); }
+  return S.today;
+}
+
+// ---------- Obrazovky ----------
+const person = '<svg viewBox="0 0 44 62" aria-hidden="true"><circle cx="23" cy="10" r="9" fill="#1f1547"/><path d="M23 20v20M23 40l-9 21M23 40l9 10v11M23 25l-11 9M23 25l12-5" fill="none" stroke="#1f1547" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const battery = n => `<svg viewBox="0 0 44 26" aria-hidden="true"><rect x="1.5" y="1.5" width="36" height="23" rx="6" fill="none" stroke="#1f1547" stroke-width="3"/><rect x="40" y="8" width="4" height="10" rx="2" fill="#1f1547"/>${[0,1,2].slice(0,n).map(i=>`<rect x="${6+i*10}" y="6" width="7" height="14" rx="2" fill="#1f1547"/>`).join('')}</svg>`;
+const stairs = () => {
+  const at = Math.min(S.log.length, 4);
+  return `<div class="stairs ${climb?'climb':''}" aria-hidden="true">${[0,1,2,3,4,5].map(i => `<div class="${i>at?'next':''}" style="height:${14+i*17}%">${i===at?person:''}</div>`).join('')}</div>`;
+};
+const mins = n => `${n} ${n < 5 ? 'minúty' : 'minút'}`;
+const plural = n => n === 1 ? 'krok' : n > 1 && n < 5 ? 'kroky' : 'krokov';
+const areaPick = () => `<div class="pick">${Object.entries(AREAS).map(([k,a]) => `<button data-a="focus" data-v="${k}" aria-pressed="${S.focus.includes(k)}" style="--c:${a.c}"><span>${a.name}<small>${a.d}</small></span><i></i></button>`).join('')}</div>`;
+const examPick = () => `<div class="pick"><button data-a="exam" aria-pressed="${S.exam}"><span>Mám skúškové<small>Kroky budú mať najviac desať minút.</small></span><i></i></button></div>`;
+
+function welcome() {
+  return ['#fff', `<main class="end"><h1>Kde sa chceš pohnúť?</h1><p>Vyber si jednu až tri oblasti. Každý deň z nich dostaneš jeden malý krok.</p>${apple ? install() : ''}${areaPick()}${examPick()}<button class="main" data-a="start" ${S.focus.length?'':'disabled'}>Začať</button>${apple ? '' : install()}</main>`];
+}
+function dnes() {
+  const t = today(), date = day().toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long'});
+  if (!t.id) return ['#d9cfff', `<main style="--soft:#fff"><p class="top">${date}</p><h1>Koľko máš dnes energie?</h1><p>Podľa toho ti vyberiem krok.</p><div class="pick">${ENERGY.map(([n,l,d]) => `<button data-a="energy" data-v="${n}">${battery(n)}<span>${l}<small>${S.exam && n===3 ? 'cez skúškové do desiatich minút' : d}</small></span></button>`).join('')}</div>${stairs()}</main>`];
+  const s = step(t.id), a = AREAS[s.area];
+  if (t.done) {
+    const r = S.log.at(-1).rate;
+    return [a.c, `<main><p class="top">${date}</p><h1>Hotovo, na dnes stačí</h1><p>Máš za sebou ${S.log.length} ${plural(S.log.length)}. Ako ti sadol tento?</p><div class="trio">${[['ano','Pomohol'],['ok','Ujde'],['nie','Nesadol']].map(([v,l]) => `<button data-a="rate" data-v="${v}" aria-pressed="${r===v}">${l}</button>`).join('')}</div>${r==='nie'?'<p>Dobre, nabudúce vyberiem niečo iné.</p>':''}<button class="text" data-a="undo">Ešte to nemám hotové</button>${stairs()}</main>`];
+  }
+  const running = t.end > 0;
+  return [a.c, `<main><p class="top"><span>${a.name}</span><span>${mins(s.min)}</span></p><h1>${esc(s.title)}</h1><p>${s.how}</p>${running
+    ? `<p class="clock" id="clock" role="timer"></p><p id="after" aria-live="polite"></p><button class="main" data-a="done">Mám hotovo</button><button class="text" data-a="stop">Zastaviť</button>`
+    : `<button class="main" data-a="go">Spustiť čas</button><button class="text" data-a="done">Už to mám hotové</button><div class="row">${t.seen.length<3?'<button class="text" data-a="swap">Iný krok</button>':''}<button class="text" data-a="back">Zmeniť energiu</button></div>`}${stairs()}</main>`];
+}
+function cesta() {
+  const L = S.log, w = weekNo(), max = Math.max(1, ...Object.keys(AREAS).map(k => L.filter(l => step(l.id).area===k).length));
+  const shown = L.slice(-14), old = Object.keys(S.notes).filter(k => +k !== w && S.notes[k].trim()).sort((a,b) => b-a).slice(0,8);
+  return ['#fff', `<main class="end"><h1>${L.length ? `${L.length} ${plural(L.length)} za tebou` : 'Tu porastú tvoje schody'}</h1>${L.length ? `
+    <div class="tower" aria-hidden="true">${shown.map((l,i) => `<div style="background:${AREAS[step(l.id).area].c};height:${18+(i+1)*82/shown.length}%"></div>`).join('')}</div>
+    <section><h2>Čomu sa venuješ</h2>${Object.entries(AREAS).map(([k,a]) => { const n = L.filter(l => step(l.id).area===k).length; return `<div class="bar"><span>${a.name}</span><div style="background:${a.c};width:${n?Math.max(6,n/max*100):0}%"></div><b>${n}</b></div>`; }).join('')}</section>` : '<p>Každý hotový krok pridá jeden schod. Vynechaný deň nič nezbúra.</p><button class="main" data-a="tab" data-v="dnes">Vybrať dnešný krok</button>'}
+    <section><h2><label for="note">${QUESTIONS[w % 4]}</label></h2><p>Jedna otázka na týždeň. Odpoveď ostáva iba v tomto zariadení.</p><textarea id="note" placeholder="Stačí jedna veta">${esc(S.notes[w]||'')}</textarea></section>
+    ${L.length ? `<section><h2>Posledné kroky</h2><ul>${L.slice(-6).reverse().map(l => `<li style="--c:${AREAS[step(l.id).area].c}"><span>${esc(step(l.id).title)}</span></li>`).join('')}</ul></section>` : ''}${old.length ? `<section><h2>Tvoje staršie odpovede</h2><ul>${old.map(k => `<li style="--c:#b8a4ff"><span><small>${QUESTIONS[k % 4]}</small>${esc(S.notes[k])}</span></li>`).join('')}</ul></section>` : ''}</main>`];
+}
+// ---------- Pridanie na plochu ----------
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let offer = null;
+const install = () => {
+  if (standalone()) return '';
+  const how = offer ? '<button class="main" style="margin-top:12px" data-a="install">Pridať na plochu</button>'
+    : `<p style="margin-top:6px">${apple ? 'V Safari ťukni na Zdieľať a vyber „Pridať na plochu“. Ak tam táto voľba nie je, otvor najprv „Zobraziť viac“.' : 'V ponuke prehliadača vyber „Pridať na plochu“ alebo „Inštalovať“.'}</p>`;
+  return `<section class="help"><h2>Maj Pokrok na ploche</h2><p style="margin-top:6px">Otvorí sa na celú obrazovku a pôjde aj bez internetu.${apple && !S.ready ? ' Pridaj si ho ešte pred začiatkom, na ploche začína s prázdnymi údajmi.' : apple ? ' Na ploche začne s prázdnymi údajmi.' : ''}</p>${how}</section>`;
+};
+let wipe = false;
+const ownSteps = () => `<section><h2>Vlastné kroky</h2><p>Pridaj si, čo chceš robiť práve ty. Tieto kroky dostanú prednosť.</p>${S.own.some(o => !o.off) ? `<ul>${S.own.filter(o => !o.off).map(o => `<li style="--c:${AREAS[o.area].c}"><span>${esc(o.title)}</span><button class="text" data-a="drop" data-v="${o.id}" aria-label="Odstrániť krok ${esc(o.title)}">Odstrániť</button></li>`).join('')}</ul>` : ''}
+  ${F.open ? `<div class="form"><label for="own">Čo chceš urobiť?</label><input id="own" maxlength="70" autocomplete="off" placeholder="Napríklad: Zahraj si na gitare" value="${esc(F.title)}">
+  <span>Oblasť</span><div class="chips">${Object.entries(AREAS).map(([k,a]) => `<button data-a="farea" data-v="${k}" style="--c:${a.c}" aria-pressed="${F.area===k}">${a.name}</button>`).join('')}</div>
+  <span>Koľko energie treba?</span><div class="chips">${[[1,'Málo'],[2,'Stredne'],[3,'Veľa']].map(([n,l]) => `<button data-a="fenergy" data-v="${n}" aria-pressed="${F.energy===n}">${l}</button>`).join('')}</div>
+  <button class="main" data-a="add" id="add" ${F.title.trim()&&F.area&&F.energy?'':'disabled'}>Pridať krok</button><button class="text" data-a="form">Zrušiť</button></div>` : '<button class="main" style="margin-top:12px" data-a="form">Pridať vlastný krok</button>'}</section>`;
+function ja() {
+  return ['#fff', `<main class="end"><h1>Nastav si to podľa seba</h1><section><h2 style="margin-bottom:12px">Tvoje oblasti, najviac tri</h2>${areaPick()}</section><section>${examPick()}</section>${ownSteps()}
+    <section class="help"><h2>Keď je toho priveľa</h2><p style="margin-top:6px">Pokrok nenahrádza odbornú pomoc. Ozvať sa môžeš bezplatne a kedykoľvek.</p><a href="https://ipcko.sk">IPčko.sk, anonymná pomoc nonstop</a><br><a href="tel:0800800566">Linka dôvery Nezábudka <span style="white-space:nowrap">0800 800 566</span></a><br><a href="tel:112">Ohrozenie života 112</a></section>
+    ${install()}${TEST ? '<section><h2>Skúšobný režim</h2><button class="main" style="margin-top:12px" data-a="next">Prejsť na ďalší deň</button></section>' : ''}
+    <button class="text" data-a="wipe">${wipe?'Naozaj vymazať všetko? Ťukni ešte raz':'Vymazať moje údaje'}</button></main>`];
+}
+function draw(focusTop) {
+  const [bg, html] = !S.ready ? welcome() : {dnes,cesta,ja}[tab]();
+  document.body.style.background = bg;
+  document.querySelector('meta[name=theme-color]').content = bg;
+  const act = document.activeElement?.dataset;
+  const sel = act?.a && `[data-a="${act.a}"]${act.v ? `[data-v="${act.v}"]` : ''}`;
+  document.getElementById('app').innerHTML = html + (S.ready ? `<nav aria-label="Hlavné menu">${[['dnes','Dnes'],['cesta','Cesta'],['ja','Ja']].map(([v,l]) => `<button data-a="tab" data-v="${v}" ${tab===v?'aria-current="page"':''}>${l}</button>`).join('')}</nav>` : '');
+  climb = false;
+  if (focusTop) { scrollTo(0,0); const h = document.querySelector('h1'); h.tabIndex = -1; h.style.outline = 'none'; h.focus({preventScroll:true}); }
+  else if (sel) document.querySelector(sel)?.focus({preventScroll:true});
+  tick();
+}
+function tick() {
+  const el = document.getElementById('clock'); if (!el) return;
+  const left = Math.max(0, Math.ceil((S.today.end - Date.now())/1000));
+  el.textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+  const msg = left ? '' : 'Čas dobehol. Môžeš skončiť alebo pokojne pokračovať.', p = document.getElementById('after');
+  if (p.textContent !== msg) p.textContent = msg;
+}
+
+// ---------- Akcie ----------
+const act = {
+  focus(v) { if (S.focus.includes(v)) { if (S.focus.length > 1 || !S.ready) S.focus = S.focus.filter(x => x !== v); } else if (S.focus.length < 3) S.focus.push(v); },
+  exam() { S.exam = !S.exam; },
+  start() { S.ready = true; tab = 'dnes'; return true; },
+  energy(v) { const t = today(); t.energy = +v; t.id = choose(+v, t.seen); t.seen.push(t.id); return true; },
+  swap() { const t = today(); t.id = choose(t.energy, t.seen); t.seen.push(t.id); return true; },
+  back() { const t = today(); t.id = null; t.end = 0; return true; },
+  undo() { const t = today(); if (!t.done) return; S.log.pop(); t.done = false; return true; },
+  form() { F = {...blank(), open:!F.open}; },
+  farea(v) { F.area = v; },
+  fenergy(v) { F.energy = +v; },
+  add() { S.own.push({id:'own' + Date.now(), title:F.title.trim(), area:F.area, energy:F.energy}); F = blank(); },
+  drop(v) { S.own.find(o => o.id === v).off = true; },
+  go() { const t = today(); t.end = Date.now() + step(t.id).min*6e4; },
+  stop() { today().end = 0; },
+  done() { const t = today(); if (t.done) return; t.done = true; t.end = 0; S.log.push({id:t.id, date:t.date}); climb = true; return true; },
+  rate(v) { S.log.at(-1).rate = v; },
+  tab(v) { tab = v; return true; },
+  next() { S.offset++; tab = 'dnes'; return true; },
+  async install() { const o = offer; offer = null; try { await o?.prompt(); } catch {} draw(); },
+  wipe() { if (!wipe) { wipe = true; return; } wipe = false; S = fresh(); tab = 'dnes'; return true; }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (b.dataset.a !== 'wipe') wipe = false;
+  const top = act[b.dataset.a](b.dataset.v); save(); draw(top === true);
+});
+document.addEventListener('input', e => { if (e.target.id === 'note') { S.notes[weekNo()] = e.target.value; save(); }
+  if (e.target.id === 'own') { F.title = e.target.value; document.getElementById('add').disabled = !(F.title.trim() && F.area && F.energy); } });
+setInterval(tick, 500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.ready && tab === 'dnes' && S.today?.date !== keyOf(day())) draw(true); });
+draw();
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; if (!S.ready || tab === 'ja') draw(); });
+addEventListener('appinstalled', () => { offer = null; draw(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+navigator.storage?.persist?.().catch(() => {}); // nech prehliadač údaje sám nemaže
+}
+</script>
+</body>
+</html>
